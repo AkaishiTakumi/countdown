@@ -1,5 +1,5 @@
 # パッケージ
 node_modules
 
-# ドキュメント
-.docs/prompt.md
+# 環境変数
+.env
