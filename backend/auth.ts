@@ -50,13 +50,24 @@ function parseCookies(request: Request): Map<string, string> {
   return cookies;
 }
 
+function requestOrigin(request: Request): string {
+  const url = new URL(request.url);
+  const protocol = request.headers.get('x-forwarded-proto') ?? url.protocol.replace(':', '');
+  const host = request.headers.get('x-forwarded-host') ?? url.host;
+  return `${protocol}://${host}`;
+}
+
+function callbackUrl(request: Request): string {
+  return new URL('/auth/github/callback', requestOrigin(request)).toString();
+}
+
 function cookie(
   request: Request,
   name: string,
   value: string,
   maxAgeSeconds: number,
 ): string {
-  const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
+  const secure = requestOrigin(request).startsWith('https://') ? '; Secure' : '';
   return `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}${secure}`;
 }
 
@@ -76,10 +87,7 @@ export function startGitHubLogin(request: Request): Response {
   const state = randomToken();
   const url = new URL('https://github.com/login/oauth/authorize');
   url.searchParams.set('client_id', config.clientId);
-  url.searchParams.set(
-    'redirect_uri',
-    new URL('/auth/github/callback', request.url).toString(),
-  );
+  url.searchParams.set('redirect_uri', callbackUrl(request));
   url.searchParams.set('scope', 'read:user');
   url.searchParams.set('state', state);
 
@@ -161,7 +169,7 @@ export async function handleGitHubCallback(request: Request): Promise<Response> 
       client_id: config.clientId,
       client_secret: config.clientSecret,
       code,
-      redirect_uri: new URL('/auth/github/callback', request.url).toString(),
+      redirect_uri: callbackUrl(request),
     }),
   });
 
