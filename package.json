@@ -11,5 +11,9 @@
   },
   "peerDependencies": {
     "typescript": "^7.1.2"
+  },
+  "scripts": {
+    "dev": "bun --hot server.ts",
+    "start": "bun server.ts"
   }
 }

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: countdown
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: bun install --frozen-lockfile
+    startCommand: bun server.ts
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
